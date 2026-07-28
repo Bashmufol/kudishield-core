@@ -14,6 +14,8 @@ CREATE TABLE accounts (
       created_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
       updated_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
 
+      CONSTRAINT chk_accounts_currency
+          CHECK (currency = 'NGN'),
       CONSTRAINT chk_accounts_category
           CHECK (account_category IN ('ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE')),
       CONSTRAINT chk_accounts_type
@@ -52,13 +54,15 @@ CREATE TABLE ledger_entries (
     account_id UUID NOT NULL REFERENCES accounts (id),
     entry_type VARCHAR(6) NOT NULL,   -- DEBIT or CREDIT
     amount NUMERIC(19,4) NOT NULL,
-    currency CHAR(3) NOT NULL,
+    currency CHAR(3) NOT NULL DEFAULT 'NGN',
     created_at TIMESTAMPTZ  NOT NULL DEFAULT now(),
 
     CONSTRAINT chk_ledger_entries_type
         CHECK (entry_type IN ('DEBIT', 'CREDIT')),
     CONSTRAINT chk_ledger_entries_amount_positive
-        CHECK (amount > 0)
+        CHECK (amount > 0),
+    CONSTRAINT chk_ledger_entries_currency
+        CHECK (currency = 'NGN')
 );
 
 CREATE INDEX idx_ledger_entries_journal_entry_id ON ledger_entries (journal_entry_id);
