@@ -56,7 +56,7 @@ public class LedgerService {
             }
         }
 
-        if (totalCredits.compareTo(totalCredits) != 0){
+        if (totalDebits.compareTo(totalCredits) != 0){
             throw new UnbalancedJournalEntryException(totalDebits, totalCredits);
         }
     }
