@@ -60,11 +60,11 @@ public class Account {
     @Column(name = "updated_at", insertable = false, updatable = false)
     private Instant updatedAt;
 
-    public Account(String accountCode, AccountCategory accountCategory, AccountType accountType){
+    public Account(String accountCode, AccountCategory accountCategory, AccountType accountType, String accountName){
         this.accountCode = accountCode;
         this.accountCategory = accountCategory;
         this.accountType = accountType;
-        this.accountName = accountCode;
+        this.accountName = accountName;
         this.currency = Currency.NGN;
         this.status = AccountStatus.ACTIVE;
     }
