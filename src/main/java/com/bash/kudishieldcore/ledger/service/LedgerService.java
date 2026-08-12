@@ -3,6 +3,7 @@ package com.bash.kudishieldcore.ledger.service;
 
 import com.bash.kudishieldcore.ledger.domain.enums.EntryType;
 import com.bash.kudishieldcore.ledger.domain.exception.AccountNotFoundException;
+import com.bash.kudishieldcore.ledger.domain.exception.InvalidLegAmountException;
 import com.bash.kudishieldcore.ledger.domain.exception.UnbalancedJournalEntryException;
 import com.bash.kudishieldcore.ledger.domain.model.Account;
 import com.bash.kudishieldcore.ledger.domain.model.JournalEntry;
@@ -36,12 +37,22 @@ public class LedgerService {
  */
     @Transactional
     public JournalEntryResponse createJournalEntry(JournalEntryRequest request) {
+        checkAmountsArePositive(request);
         checkBalanced(request);
 
         Map<UUID, Account> accountsById = loadAccounts(request);
         JournalEntry journalEntry = journalEntryFactory.build(request, accountsById);
         JournalEntry saved = journalEntryRepository.save(journalEntry);
         return JournalEntryResponse.fromEntity(saved);
+    }
+
+    private void checkAmountsArePositive(JournalEntryRequest request) {
+        for (LegRequest leg : request.legs()){
+            BigDecimal amount = leg.amount();
+            if(amount == null || amount.compareTo(BigDecimal.ZERO) <= 0){
+                throw new InvalidLegAmountException(leg.accountId(), amount);
+            }
+        }
     }
 
     private void checkBalanced(JournalEntryRequest request) {
